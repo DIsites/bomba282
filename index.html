@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MoneyHunt - Казино</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&display=swap" rel="stylesheet" />
+<style>
+  body {
+    margin: 0;
+    font-family: 'Montserrat', Arial, sans-serif;
+    background: linear-gradient(120deg,#1a1a23,#18191a);
+    color: #fff;
+    min-height: 100vh;
+    transition: background-color 0.3s,color 0.3s;
+	width: 100%;
+  }
+  html {
+scroll-behavior: smooth;
+}
+  body.light-theme {background: #f7f7f7; color: #222;}
+  header {
+    position: sticky; top:0; background:#141417; border-bottom:3px solid #ef2d36;
+    padding:1.5rem 1rem; display:flex; align-items:center; justify-content:space-between; z-index:100;
+  }
+  body.light-theme header {background:#eee; border-color:#d43d3d;}
+  .logo {font-weight:900; color:#ef2d36; font-size:1.7rem; display:flex; align-items:center; gap:10px; user-select:none;}
+  .logo img {width:40px; height:40px; border-radius:8px; background:#fff;}
+  nav a {
+    color:#fff; text-decoration:none; font-weight:700; margin:0 12px; padding:6px 10px; border-radius:8px;
+    transition: background 0.25s, color 0.25s; user-select:none; display: inline-block;
+  }
+  nav a.active, nav a:hover {background:#ef2d36; color:#fff;}
+  body.light-theme nav a {color:#222;}
+  body.light-theme nav a.active, body.light-theme nav a:hover {background:#d43d3d; color:#fff;}
+  .switchers {display:flex; gap:10px;}
+  .switch-btn {
+    background:#ef2d36; border:none; border-radius:8px; color:#fff; font-weight:800; font-size:0.9rem;
+    padding:6px 12px; cursor:pointer; user-select:none; transition: background 0.3s;
+  }
+  .switch-btn:hover {background: #bf2225;}
+  body.light-theme .switch-btn {background:#d43d3d;}
+  body.light-theme .switch-btn:hover {background:#9f1a1c;}
+  main {max-width: 1200px; margin: 20px auto 60px; padding: 0 10px;}
+  h1.section-title {text-align:center; color:#ef2d36; font-weight:900; font-size:2.1rem;
+    margin:40px 0 16px 0; text-shadow:0 0 14px #ef2d36aa;}
+  .section-category {font-weight:700; font-size:1.15rem; margin:40px 0 12px 0; color:#fff;}
+  body.light-theme .section-category {color:#222;}
+  .filter-bar {
+    display:flex; flex-wrap:wrap; gap:8px 14px; margin-bottom:28px; align-items:center;
+  }
+  .filter-bar input[type=search] {flex-grow: 1; padding: 8px 12px; font-size: 1rem; border: none; border-radius: 9px;}
+  .filter-bar select {
+    min-width: 120px;  padding: 8px 12px; font-size: 1rem; border-radius: 9px; border: none;
+    background: #ef2d36; color: #fff; cursor: pointer; user-select: none;
+  }
+  .filter-bar select:hover {background: #bf2225;}
+  body.light-theme .filter-bar select {background:#d43d3d;}
+  body.light-theme .filter-bar select:hover {background:#9f1a1c;}
+  .filter-bar label {user-select:none; font-weight:600; font-size:1rem; cursor:pointer; display:flex; align-items:center; gap:6px;}
+  .filter-bar input[type=checkbox] {width: 18px; height: 18px; cursor: pointer;}
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(270px,1fr));
+    gap: 28px 22px;
+    margin-bottom:40px;
+  }
+  .card-top {
+    background: #1f1f1fdc; border-radius:20px; padding:1.4rem 1.2rem 1rem; box-shadow:0 0 20px 4px #ef2d3630;
+    border: 3px solid transparent; text-align:center; display:flex; flex-direction:column; align-items:center;
+    transition: border-color .3s,box-shadow .3s,transform .3s; user-select:none; min-height: 320px; position:relative;
+    opacity:0; transform:translateY(30px) scale(0.98);
+    animation: fadeInCard 0.7s cubic-bezier(.5,0,.2,1) forwards;
+  }
+  @keyframes fadeInCard {
+    from{opacity:0; transform:translateY(30px) scale(0.98);}
+    to{opacity:1; transform:none;}
+  }
+  .card-top:hover {
+    border-color: #ef2d36;
+    box-shadow: 0 0 45px 9px #ef2d363a;
+    transform: scale(1.03);
+    z-index: 10;
+  }
+  body.light-theme .card-top {background: #fff9f9dd; color: #222; box-shadow: 0 0 12px 2px #d43d3d55;}
+  .card-top img {width:85px; height:85px; margin-bottom:1rem; border-radius:16px; object-fit:cover; background:#fff;}
+  body.light-theme .card-top img {box-shadow: 0 2px 10px #d43d3d44;}
+  .card-top h3 {margin:0 0 10px; font-weight:900; font-size:1.14rem; color:#ef2d36; min-height:38px;}
+  body.light-theme .card-top h3 {color:#d43d3d;}
+  .bonus {font-weight:600; color:#fff7f1; margin-bottom:14px; min-height: 20px;}
+  body.light-theme .bonus {color:#660000;}
+  .promo {
+    background:#2a1313f0; color:#ff6060; font-family:monospace; font-weight:600; padding:7px 18px;
+    border-radius:13px; box-shadow:0 1.5px 10px #ef2d3630; cursor:pointer; margin-bottom:18px;
+    user-select:all; transition:background 0.3s; position:relative;
+  }
+  .promo.copied {background-color:#ef2d36; color:#fff; box-shadow:0 1.5px 12px #ef2d3660;}
+  body.light-theme .promo {background:#fcecec; color:#b43d3d; box-shadow:0 1.5px 10px #d43d3d40;}
+  .btn.favorite-btn {
+    position:absolute; top:15px; right:16px; background:transparent; border:none;
+    font-size:1.7rem; color:#ef2d36; cursor:pointer; user-select:none; transition: color .3s;
+  }
+  .btn.favorite-btn.favorited {color:gold;}
+  .btn.favorite-btn:hover {color:gold;}
+  .btn.go-btn {
+    background: linear-gradient(93deg,#ed454c 0%,#ef2d36 100%);
+    font-weight:900; padding:12px 0; border-radius:12px; width:85%; text-align:center;
+    font-size:1.05em; text-decoration:none; user-select:none; margin-top:auto;
+    cursor:pointer; transition:background .3s,transform .3s; color: #ffffff;
+  }
+
+  .btn.go-btn:hover {background: #bf2125; transform:scale(1.05);}
+  .top-badge {
+    position: absolute;
+    left: -25px; top: 18px; background:linear-gradient(91deg, #ef2d36 74%,#fff 110%);
+    color:#fff; font-weight:900; font-size:1rem; padding:2px 38px; transform:rotate(-16deg);
+    border-radius:13px; letter-spacing:1.7px; box-shadow:0 2px 12px #ef2d3640;
+    z-index:3; text-shadow:0 0 7px #bf2225cc,0 1px 3px #fff4;
+    animation: popTop 0.8s cubic-bezier(.39,1.9,.1,.99);
+    pointer-events:none; user-select:none;
+  }
+  @keyframes popTop {
+    from {opacity: 0; transform:scale(0.92) rotate(-16deg);}
+    to {opacity: 1; transform:rotate(-16deg);}
+  }
+  footer {text-align:center; font-size:0.95em; color:#aaa; margin:50px 0 20px; user-select:none;}
+  @media (max-width: 700px) {nav {font-size: 1.4rem; display: grid;}
+  .logo {display: none;}
+  
+  }
+</style>
+</head>
+<body>
+<header>
+  <a href="#home" aria-label="На главную" class="logo" style="text-decoration:none;">
+    <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="логотип" />
+    <span>MoneyHunt</span>
+  </a>
+  <nav>
+
+  </nav>
+  <div class="switchers">
+    <select class="switch-btn" id="lang-switch" title="Change language" style="padding-right:20px;">
+      <option value="ru">RU</option>
+      <option value="en">EN</option>
+     
+    </select>
+    <button class="switch-btn" id="theme-switch" title="Сменить тему">🌙</button>
+  </div>
+</header>
+
+<main>
+  <section id="home" style="padding-top:10px;">
+    <h1 class="section-title" id="main-title">Лучшие бонусы — Только на MoneyHunt!</h1>
+ 
+    <div class="grid" id="casino-list"></div>
+    
+  </section>
+  <!-- Полные списки -->
+  <section id="casino" style="padding-top: 80px;>
+    <h1 class="section-title" id="casino-title">Онлайн Казино — Все сайты <a href="#home" style="font-weight:400; font-size:0.8rem; margin-left:8px; color:#ccc;">(На главную)</a></h1>
+    <div class="filter-bar">
+      <input type="search" id="search-casino-all" placeholder="Поиск..." aria-label="Поиск по казино" />
+      <select id="sort-casino-all">
+        <option value="default" selected>Сортировать</option>
+        <option value="bonus">По бонусу</option>
+        <option value="name">По имени</option>
+        <option value="favorite">Избранные сначала</option>
+      </select>
+      <label><input type="checkbox" id="fav-filter-casino-all" /> <span id="fav-txt-casino">Только избранные</span></label>
+    </div>
+    <div class="grid" id="casino-all"></div>
+  </section>
+  
+ 
+</main>
+<footer><p>&copy; 2025 MoneyHunt. Все права защищены.</p></footer>
+<script>
+  // --- multi-language text ---
+  const translations = {
+    ru: {
+      mainTitle: "Лучшие бонусы — Только на MoneyHunt!",
+      top: "ТОП",
+      casino: "Онлайн Казино",
+      cs2: "CS2 Кейсы",
+      rust: "Rust Open Case",
+      telegram: "Telegram Gifts",
+      allSites: "Все сайты",
+      backHome: "(На главную)",
+      search: "Поиск...",
+      sort: "Сортировать",
+      sortBonus: "По бонусу",
+      sortName: "По имени",
+      sortFavorite: "Избранные сначала",
+      favoriteOnly: "Только избранные",
+      go: "Перейти",
+      copyTip: "Кликните, чтобы скопировать",
+      copied: "Скопировано!",
+    },
+    en: {
+      mainTitle: "Best Bonuses — Only on MoneyHunt!",
+      top: "Top",
+      casino: "Online Casino",
+      cs2: "CS2 Open Case",
+      rust: "Rust Open Case",
+      telegram: "Telegram Gifts",
+      allSites: "All Sites",
+      backHome: "(Back to home)",
+      search: "Search...",
+      sort: "Sort",
+      sortBonus: "Sort by bonus",
+      sortName: "Sort by name",
+      sortFavorite: "Favorites first",
+      favoriteOnly: "Only favorites",
+      go: "Go",
+      copyTip: "Click to copy",
+      copied: "Copied!",
+    },
+    es: {
+      mainTitle: "Los mejores bonos — ¡Solo en MoneyHunt!",
+      top: "Top",
+      casino: "Casino online",
+      cs2: "CS2 Open Case",
+      rust: "Rust Open Case",
+      telegram: "Telegram Gifts",
+      allSites: "Todos los sitios",
+      backHome: "(Volver a inicio)",
+      search: "Buscar...",
+      sort: "Ordenar",
+      sortBonus: "Por bono",
+      sortName: "Por nombre",
+      sortFavorite: "Favoritos primeros",
+      favoriteOnly: "Solo favoritos",
+      go: "Ir",
+      copyTip: "Haga clic para copiar",
+      copied: "¡Copiado!",
+    },
+    de: {
+      mainTitle: "Beste Boni — Nur bei MoneyHunt!",
+      top: "Top",
+      casino: "Online-Casino",
+      cs2: "CS2 Case Opening",
+      rust: "Rust Open Case",
+      telegram: "Telegram Geschenke",
+      allSites: "Alle Seiten",
+      backHome: "(Zurück zur Startseite)",
+      search: "Suche...",
+      sort: "Sortieren",
+      sortBonus: "Nach Bonus",
+      sortName: "Nach Name",
+      sortFavorite: "Favoriten zuerst",
+      favoriteOnly: "Nur Favoriten",
+      go: "Öffnen",
+      copyTip: "Zum Kopieren klicken",
+      copied: "Kopiert!",
+    },
+    fr: {
+      mainTitle: "Meilleurs bonus — Seulement sur MoneyHunt !",
+      top: "Top",
+      casino: "Casino en ligne",
+      cs2: "CS2 Open Case",
+      rust: "Rust Open Case",
+      telegram: "Cadeaux Telegram",
+      allSites: "Tous les sites",
+      backHome: "(Retour à l'accueil)",
+      search: "Recherche...",
+      sort: "Trier",
+      sortBonus: "Par bonus",
+      sortName: "Par nom",
+      sortFavorite: "Favoris d'abord",
+      favoriteOnly: "Favoris seulement",
+      go: "Aller",
+      copyTip: "Cliquez pour copier",
+      copied: "Copié !",
+    },
+  };
+
+  // ----- Категории: полный список -----
+  const data = {
+    casino: {
+      top: [
+       
+      ],
+      all:[
+        {name:"FRESH",img:"https://avatars.mds.yandex.net/i?id=c36b7e60f3e73e6c6deda2e2093cd58d_l-5875598-images-thumbs&n=13",promo:"BOMBA282",bonus_en:" 300$ and 500fs first deposit",bonus_ru:"30000 рублей и 500 free spins на первый депозит",bonus_es:" monedas",bonus_de:"50 Münzen",bonus_fr:"50 pièces",link:"https://fresh-blrs10.com/ca9f94104",top:true},
+        {name:"LEX",img:"https://cdn1.youla.io/files/images/780_780/66/a7/66a76fde3add30feb505858a-2.jpg",promo:"BOMBA282",bonus_en:"150% for deposit ",bonus_ru:"150%  на первый депозит",bonus_es:"hasta 1000 RUB diarios",bonus_de:"bis zu 1000 RUB täglich",bonus_fr:"jusqu'à 1000 RUB/jour",link:"https://lex-blit10.com/c6fd394fc",top:true},
+        {name:"IZZI",img:"https://static1.tgstat.ru/channels/_0/96/96f8330cd49aed2c70ef3972668e1cb2.jpg",promo:"BOMBA282",bonus_en:"100fs and 500% for the first 4 deposits",bonus_ru:"100fs и 500% на первые 4 депозита ",bonus_es:"50 RU",bonus_de:"50 RUB für Repost",bonus_fr:"50 RUB pour partage",link:"https://izzi-blrs10.com/c37e66dbe",top:true},
+        {name:"DRIP",img:"https://static8.tgstat.ru/channels/_0/cc/ccda251e94b8345b5a189f938be61fd4.jpg",promo:"BOMBA282",bonus_en:"450$ and 500fs",bonus_ru:"45000 рублей и 500 free spins",bonus_es:"200 RUB por tareas",bonus_de:"200 RUB für Aufgaben",bonus_fr:"200 RUB pour tâches",link:"https://drp-blrs21.com/ca089485f"},
+        {name:"SOL",img:"https://cdn.knoji.com/images/logo/sol-casino.jpg",promo:"BOMBA282",bonus_en:"100% to first deposit and 500fs",bonus_ru:"100%  к первому депозиту и 500 free spins",bonus_es:"hasta 300 RUB + rueda de la suerte",bonus_de:"bis 300 RUB + Glücksrad",bonus_fr:"jusqu'à 300 RUB + roue chance",link:"https://sol-blsm10.com/c1aa08a6c"},
+        {name:"1win",img:"https://i.pinimg.com/736x/bd/04/86/bd048624b49a3dee08931441d9bf7176.jpg",promo:"tkr0",bonus_en:"+500% first deposit, 1000 RUB freebet & up to 30,000 balance",bonus_ru:"+500% к первому депозиту, фрибет 1000 рублей и до 30.000 на баланс",bonus_es:"+500% primer depósito, 1000 RUB freebet, hasta 30.000",bonus_de:"+500% Ersteinzahlung, 1000 RUB Freebet, bis zu 30.000",bonus_fr:"+500% 1er dépôt, 1000 RUB freebet, jusqu’à 30 000",link:"https://1wilib.life/?p=tkr0"},
+        {name:"GIZBO",img:"https://dtuo9aqad2xp7.cloudfront.net/48949/conversions/gizbo-casino-800.webp",promo:"BOMBA282",bonus_en:"150% to first deposit",bonus_ru:"150% к первому депозиту",bonus_es:"hasta 100 RUB diarios, hasta 10.000 por rep",bonus_de:"bis 100 RUB täglich, bis 10.000 für Repost",bonus_fr:"jusqu'à 100 RUB/jour, 10 000 pour partage",link:"https://gizbo-way-seven.com/c36cf803a"},
+        {name:"MONRO",img:"https://wrc-info.ru/uploads/posts/2025-01/1735755753_screenshot_464.png",promo:"BOMBA282",bonus_en:"150% for first deposit and 150+$",bonus_ru:"150% к первому депозиту, до 15000 рублей за регистрацию",bonus_es:"200 RUB por tareas, hasta 3000 diarios",bonus_de:"200 RUB für Aufgaben, bis 3000 täglich",bonus_fr:"200 RUB par tâche, jusqu'à 3000/jour",link:"https://mnr-blse21.com/ca0b8224e"},
+        {name:"STARDA",img:"https://avatars.mds.yandex.net/i?id=b4635bee4c8dd72c50136d6de0f7dd54_l-4377722-images-thumbs&n=13",promo:"BOMBA282",bonus_en:"100% to first deposit and bonus 500$",bonus_ru:"Бонус 100% к первому депозиту и до 50000 рублей за регистрацию",bonus_es:"50 RUB por registro",bonus_de:"50 RUB für Anmeldung",bonus_fr:"50 RUB pour inscription",link:"https://strd-blit10.com/c775147fd"},
+        {name:"JET",img:"https://wrc-info.ru/uploads/posts/2023-11/1699345180_coins.png",promo:"BOMBA282",bonus_en:"200$ + 250% to first deposit",bonus_ru:"До 20000 рублей за регистрацию и 150% к депозиту",bonus_es:"hasta 1 BTC por registro",bonus_de:"bis 1 BTC für Anmeldung",bonus_fr:"jusqu'à 1 BTC pour inscription",link:"https://jetb-intsemed3.com/c179069fe"},
+        {name:"Martin",img:"https://romantic-uralsk.kz/wp-content/uploads/2025/07/martin-01.webp",promo:"BOMBA282",bonus_en:"300% deposit bonus, up to 100,000 RUB registration",bonus_ru:"300% к депозиту, до 100000 рублей за регистрацию",bonus_es:"300% bono, hasta 100.000",bonus_de:"300% Bonus, bis zu 100.000 RUB",bonus_fr:"300% dépôt, jusqu'à 100,000 RUB",link:"https://martin-way-six.com/cbc14a28e"},
+        {name:"VOLNA",img:"https://avatars.mds.yandex.net/i?id=b8c231f91bd72c3e2b7fd735db31fd9c_sr-4396877-images-thumbs&n=13",promo:"BOMBA282 ",bonus_en:"150% + 100fs",bonus_ru:"150% + 100fs",bonus_es:"+500 free spins",bonus_de:"+500 Freispiele",bonus_fr:"+500 free spins",link:"https://vln-blrs10.com/c36005f00"},
+       {name:"LEGZO",img:"https://avatars.mds.yandex.net/i?id=0d6872e71be6ad4ad51a68ee40a1181e_l-9216025-images-thumbs&n=13",promo:"BOMBA282",bonus_en:"50% to first deposit and 50fs from telegram",bonus_ru:"50% к первому депозиту и 50 fs за регистрацию через telegram ",bonus_es:"+500 free spins",bonus_de:"+500 Freispiele",bonus_fr:"+500 free spins",link:"https://gzo-blrs21.com/cec872cee"},
+{name:"1GO",img:"https://thingshistory.com/wp-content/uploads/2025/01/55.jpg",promo:"BOMBA282 ",bonus_en:"200$ and freebet 15$ everyweek",bonus_ru:"200% и фрибет до 15$ еженедельно",link:"https://1go-blrs10.com/cd24933c7"},
+{name:"FLAGMAN",img:"https://i.pinimg.com/474x/5c/e8/3f/5ce83f2f64fe50af8214b0a92a6b3712.jpg",promo:"BOMBA282",bonus_en:"150% to first deposit",bonus_ru:"25% фрибет к депозиту и 150% к казино",link:"https://flagman-route-four.com/c0ed1803d"},
+{name:"IRWIN",img:"https://ru-casinosofficials86.win/cdnrtp.com/ratings/images/01JEX5SP86PPY2424ANC3VQVT9.png",promo:"BOMBA282",bonus_en:"200% and 400fs",bonus_ru:"200% и 400fs",link:"https://irwin-way-one.com/c6b839692"},
+
+      ]
+    },
+    
+
+  };
+
+  let favorites = JSON.parse(localStorage.getItem("mh-favorites")|| "{}");
+  // ---- State
+  let currentLang = localStorage.getItem("mh-lang")|| "ru";
+  let currentTheme = localStorage.getItem("mh-theme")|| "dark";
+  // ---- translation helper
+  function tr(key) {return translations[currentLang][key] || translations["ru"][key] || key;}
+  function getBonus(site) {
+    return site["bonus_"+currentLang] ?? site["bonus_ru"] ?? "";
+  }
+  function makeCard(site, cat) {
+    const card = document.createElement("div");
+    card.className = "card-top";
+    const isFav = favorites[cat+"_"+site.name] ? true : false;
+    // Top badge
+    const topEl = site.top ? `<div class="top-badge">${tr("top")}</div>` : "";
+    card.innerHTML = `
+      ${topEl}
+      <img src="${site.img}" alt="${site.name}"/>
+      <h3>${site.name}</h3>
+      <div class="bonus">${getBonus(site)}</div>
+      <div class="promo" title="${tr('copyTip')}">${site.promo || "—"}</div>
+      <button class="btn favorite-btn ${isFav?'favorited':''}" aria-label="Избранное">${isFav?'★':'☆'}</button>
+      <a href="${site.link}" target="_blank" rel="noopener" class="btn go-btn">${tr('go')}</a>
+    `;
+    card.querySelector(".promo").onclick = e => {
+      let text = e.currentTarget.textContent.trim();
+      if(text === "—")return;
+      navigator.clipboard.writeText(text);
+      e.currentTarget.classList.add("copied");
+      setTimeout(()=>e.currentTarget.classList.remove("copied"),1200);
+    };
+    card.querySelector(".favorite-btn").onclick = () => {
+      const key = cat+"_"+site.name;
+      if(favorites[key]) delete favorites[key];
+      else favorites[key] = true;
+      localStorage.setItem("mh-favorites", JSON.stringify(favorites));
+      renderAll();
+    };
+    return card;
+  }
+  function parseBonusNum(text){ if(!text)return 0; const m = text.replace(",",".").match(/[\d.]+/); return m ? parseFloat(m) : 0; }
+  function filterSort(sites, filterObj){
+    let list = sites.filter(s => s.name.toLowerCase().includes(filterObj.search.toLowerCase()));
+    if(filterObj.favoriteOnly) list = list.filter(s=>favorites[filterObj.cat+"_"+s.name]);
+    switch(filterObj.sort) {
+      case "bonus":
+        list = list.sort((a,b) => parseBonusNum(getBonus(b)) - parseBonusNum(getBonus(a)) || a.name.localeCompare(b.name));
+        break;
+      case "name": list = list.sort((a,b) => a.name.localeCompare(b.name)); break;
+      case "favorite": list = list.sort((a,b)=>(favorites[filterObj.cat+"_"+b.name]?1:0)-(favorites[filterObj.cat+"_"+a.name]?1:0)||a.name.localeCompare(b.name)); break;
+    }
+    return list;
+  }
+  function renderTop3(cat, containerId, n){
+    const cont = document.getElementById(containerId);
+    cont.innerHTML = "";
+    if(!data[cat] || !data[cat].top) return;
+    data[cat].top.slice(0,n).forEach(site => cont.appendChild(makeCard(site,cat)));
+  }
+  function renderFiltered(cat, containerId, searchId, sortId, favId){
+    const cont = document.getElementById(containerId);
+    const searchInp = document.getElementById(searchId);
+    const sortSel = document.getElementById(sortId);
+    const favChk = document.getElementById(favId);
+    if(!data[cat])return;
+    const foo = {
+      search: searchInp.value,
+      sort: sortSel.value,
+      favoriteOnly: favChk.checked,
+      cat:cat
+    };
+    let list = filterSort(data[cat].all, foo);
+    cont.innerHTML = "";
+    list.forEach(site => cont.appendChild(makeCard(site, cat)));
+  }
+  function addFilterListeners(cat){
+    const searchInp = document.getElementById("search-"+cat+"-all");
+    const sortSel = document.getElementById("sort-"+cat+"-all");
+    const favChk = document.getElementById("fav-filter-"+cat+"-all");
+    [searchInp,sortSel,favChk].forEach(el=>{ if(el){ el.oninput=el.onchange=()=>renderFiltered(cat,cat+"-all","search-"+cat+"-all","sort-"+cat+"-all","fav-filter-"+cat+"-all") }});
+  }
+  function renderAll(){
+    renderTop3("casino", "casino-list",3);
+    ["casino","cs2","rust","telegram"].forEach(cat => {
+      renderFiltered(cat, cat+"-all","search-"+cat+"-all","sort-"+cat+"-all","fav-filter-"+cat+"-all");
+    });
+    translateTexts();
+  }
+  function onHashChange(){
+    const pages = ["home","casino","cs2","rust","telegram"];
+    const hash = window.location.hash.replace("/","") || "home";
+    pages.forEach(id => {
+      const el=document.getElementById(id);
+      if(el) el.style.display = (id === hash) ? "block" : "";
+      const nav = document.getElementById("nav-"+id);
+      if(nav) nav.classList.toggle("active", id === hash);
+    });
+    if(hash === "home") renderAll();
+    else if(pages.includes(hash)) renderFiltered(hash, hash+"-all","search-"+hash+"-all","sort-"+hash+"-all","fav-filter-"+hash+"-all");
+  }
+  function applyTheme(theme){
+    if(theme==="light") document.body.classList.add("light-theme");
+    else document.body.classList.remove("light-theme");
+  }
+  function translateTexts(){
+    document.getElementById("main-title").textContent           = tr('mainTitle');
+    document.getElementById("top-casino-title").textContent     = `${tr("casino")} — ${tr("top")} 3`;
+    document.getElementById("top-cs2-title").textContent        = `${tr("cs2")} — ${tr("top")} 3`;
+    document.getElementById("top-rust-title").textContent       = `${tr("rust")} — ${tr("top")} 3`;
+    document.getElementById("top-telegram-title").textContent   = `${tr("telegram")} — ${tr("top")} 2`;
+    document.getElementById("casino-title").innerHTML           = `${tr("casino")} — ${tr("allSites")} <a href="#home" style="font-weight:400; font-size:0.8rem; margin-left:8px; color:#ccc;">${tr("backHome")}</a>`;
+    document.getElementById("cs2-title").innerHTML              = `${tr("cs2")} — ${tr("allSites")} <a href="#home" style="font-weight:400; font-size:0.8rem; margin-left:8px; color:#ccc;">${tr("backHome")}</a>`;
+    document.getElementById("rust-title").innerHTML             = `${tr("rust")} — ${tr("allSites")} <a href="#home" style="font-weight:400; font-size:0.8rem; margin-left:8px; color:#ccc;">${tr("backHome")}</a>`;
+    document.getElementById("telegram-title").innerHTML         = `${tr("telegram")} — ${tr("allSites")} <a href="#home" style="font-weight:400; font-size:0.8rem; margin-left:8px; color:#ccc;">${tr("backHome")}</a>`;
+    // фильтры
+    [
+      ["casino","casino"],["cs2","cs2"],["rust","rust"],["telegram","telegram"]
+    ].forEach(([id,cat])=>{
+      document.getElementById("search-"+cat+"-all").placeholder = tr("search");
+      const s = document.getElementById("sort-"+cat+"-all");
+      s.options[0].text = tr("sort"); s.options[1].text = tr("sortBonus");
+      s.options[2].text = tr("sortName"); s.options[3].text = tr("sortFavorite");
+      document.getElementById("fav-txt-"+cat).textContent = tr("favoriteOnly");
+    });
+    // nav
+    document.getElementById("nav-home").textContent = tr("mainTitle").slice(0,10)+"...";
+    document.getElementById("nav-casino").textContent = tr("casino");
+    document.getElementById("nav-cs2").textContent = tr("cs2");
+    document.getElementById("nav-rust").textContent = tr("rust");
+    document.getElementById("nav-telegram").textContent = tr("telegram");
+  }
+  function init(){
+    // Theme
+    let theme = localStorage.getItem("mh-theme") || "dark";
+    applyTheme(theme);
+    const themeBtn = document.getElementById("theme-switch");
+    themeBtn.textContent = theme === "dark" ? "🌙" : "☀️";
+    themeBtn.onclick=()=>{
+      theme = theme === "dark" ? "light" : "dark";
+      localStorage.setItem("mh-theme", theme);
+      applyTheme(theme);
+      themeBtn.textContent = theme === "dark" ? "🌙" : "☀️";
+    };
+    // Language selector
+    const langSel = document.getElementById("lang-switch");
+    langSel.value = currentLang;
+    langSel.onchange = () => {
+      currentLang = langSel.value;
+      localStorage.setItem("mh-lang", currentLang);
+      renderAll();
+    };
+    // Hash nav
+    window.addEventListener("hashchange", onHashChange);
+    // Filters
+    ["casino","cs2","rust","telegram"].forEach(addFilterListeners);
+    renderAll();
+    onHashChange();
+  }
+  window.onload = init;
+</script>
+</body>
+</html>
+
